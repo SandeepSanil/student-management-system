@@ -1,0 +1,6 @@
+{% extends "students/base.html" %}
+{% block title %}{% if is_edit %}Edit enrollment{% else %}New enrollment{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">REGISTRATION</p><h1>{% if is_edit %}Edit enrollment{% else %}Enroll a student{% endif %}</h1><p class="page-subtitle">Choose an existing student and course, then set the registration details.</p></div><a class="button button-outline" href="{% url 'students:enrollment_list' %}">Cancel</a></div>
+<section class="panel form-panel"><form method="post" novalidate>{% csrf_token %}<div class="form-grid">{% include "students/_form_fields.html" %}</div><div class="form-actions"><a class="button button-outline" href="{% url 'students:enrollment_list' %}">Cancel</a><button class="button button-primary" type="submit">{% if is_edit %}Save changes{% else %}Create enrollment{% endif %}</button></div></form></section>
+{% endblock %}

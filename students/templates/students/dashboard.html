@@ -1,0 +1,44 @@
+{% extends "students/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p class="page-subtitle">A clear view of your student community.</p></div>
+    <div class="heading-actions"><a class="button button-outline" href="{% url 'students:student_create' %}">Add student</a><a class="button button-primary" href="{% url 'students:enrollment_create' %}">New enrollment</a></div>
+</div>
+<section class="stat-grid" aria-label="Summary statistics">
+    <article class="stat-card"><div class="stat-top"><span class="stat-label">Total students</span><span class="stat-icon icon-blue">ST</span></div><strong class="stat-value">{{ total_students }}</strong><span class="stat-caption">Registered learners</span></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-label">Total courses</span><span class="stat-icon icon-sky">CO</span></div><strong class="stat-value">{{ total_courses }}</strong><span class="stat-caption">Available programs</span></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-label">Enrollments</span><span class="stat-icon icon-green">EN</span></div><strong class="stat-value">{{ total_enrollments }}</strong><span class="stat-caption">All-time course registrations</span></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-label">Active students</span><span class="stat-icon icon-amber">AC</span></div><strong class="stat-value">{{ active_students }}</strong><span class="stat-caption">{{ inactive_students }} inactive students</span></article>
+</section>
+<div class="content-grid dashboard-grid">
+    <section class="panel">
+        <div class="panel-heading"><div><h2>Course-wise enrollment</h2><p>Students currently enrolled in each course</p></div><a class="text-link" href="{% url 'students:course_list' %}">All courses</a></div>
+        {% if course_counts %}
+        <div class="course-metrics">
+            {% for course in course_counts %}
+            <div class="course-metric"><div class="metric-heading"><span><strong>{{ course.course_name }}</strong><small>{{ course.course_code }}</small></span><b>{{ course.student_count }}</b></div><div class="progress-track"><span style="width: {% if total_students %}{% widthratio course.student_count total_students 100 %}{% else %}0{% endif %}%"></span></div></div>
+            {% endfor %}
+        </div>
+        {% else %}<div class="empty-state">No courses have been added yet.</div>{% endif %}
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><div><h2>Recently registered</h2><p>Latest student profiles</p></div><a class="text-link" href="{% url 'students:student_list' %}">View all</a></div>
+        {% if recent_students %}
+        <div class="compact-list">
+            {% for student in recent_students %}
+            <a class="compact-item" href="{% url 'students:student_detail' student.pk %}"><span class="avatar avatar-soft">{{ student.student_name|slice:":1"|upper }}</span><span class="compact-copy"><strong>{{ student.student_name }}</strong><small>{{ student.email }}</small></span><span class="status-pill status-{{ student.student_status|default:'inactive'|lower }}">{{ student.student_status|default:"Unknown" }}</span></a>
+            {% endfor %}
+        </div>
+        {% else %}<div class="empty-state">No student registrations yet.</div>{% endif %}
+    </section>
+</div>
+<section class="panel section-gap">
+    <div class="panel-heading"><div><h2>Recent enrollments</h2><p>Latest course registrations</p></div><a class="text-link" href="{% url 'students:enrollment_list' %}">View all</a></div>
+    {% if recent_enrollments %}
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Enrollment date</th><th>Status</th><th></th></tr></thead><tbody>
+        {% for enrollment in recent_enrollments %}<tr><td><a class="table-primary" href="{% url 'students:student_detail' enrollment.student_id %}">{{ enrollment.student.student_name }}</a><small class="table-secondary">{{ enrollment.student.email }}</small></td><td><span class="table-primary">{{ enrollment.course.course_name }}</span><small class="table-secondary">{{ enrollment.course.course_code }}</small></td><td>{{ enrollment.enrollment_date|date:"M j, Y" }}</td><td><span class="status-pill status-{{ enrollment.enrollment_status|default:'enrolled'|lower }}">{{ enrollment.enrollment_status|default:"Unknown" }}</span></td><td><a class="table-action" href="{% url 'students:enrollment_update' enrollment.pk %}">Edit</a></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state">No enrollments yet. Add one to get started.</div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} · CampusFlow</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'students:dashboard' %}">
+            <span class="brand-mark">C</span>
+            <span><strong>CampusFlow</strong><small>Student management</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'students:dashboard' %}"><span class="nav-icon">OV</span>Overview</a>
+            <a class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'students:student_list' %}"><span class="nav-icon">ST</span>Students</a>
+            <a class="nav-link {% if 'course' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'students:course_list' %}"><span class="nav-icon">CO</span>Courses</a>
+            <a class="nav-link {% if 'enrollment' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'students:enrollment_list' %}"><span class="nav-icon">EN</span>Enrollments</a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'students:reports' %}"><span class="nav-icon">RP</span>Reports</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <span class="connection-dot"></span>
+            <span><strong>MySQL connected</strong><small>Student database</small></span>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar">
+            <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle navigation">Menu</button>
+            <div class="topbar-context">Education <span>/</span> Management</div>
+            <div class="topbar-user"><span class="avatar">SM</span><span><strong>Administrator</strong><small>Workspace</small></span></div>
+        </header>
+        <section class="page-content">
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "students/base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ACADEMIC CATALOG</p><h1>Courses</h1><p class="page-subtitle">Manage programs, fees, and student registrations.</p></div><a class="button button-primary" href="{% url 'students:course_create' %}">Add course</a></div>
+<section class="panel">
+    <form class="filter-bar" method="get"><label class="search-box"><span class="sr-only">Search courses</span><input type="search" name="q" value="{{ query }}" placeholder="Search course name or code"></label><button class="button button-primary" type="submit">Search</button>{% if query %}<a class="button button-outline" href="{% url 'students:course_list' %}">Clear</a>{% endif %}</form>
+    <div class="table-toolbar"><span>{{ page_obj.paginator.count }} course{{ page_obj.paginator.count|pluralize }}</span><span>Course catalog</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Course</th><th>Duration</th><th>Course fee</th><th>Enrolled students</th><th class="align-right">Actions</th></tr></thead><tbody>
+        {% for course in page_obj %}<tr><td><a class="table-primary" href="{% url 'students:course_detail' course.pk %}">{{ course.course_name }}</a><small class="table-secondary">{{ course.course_code }}</small></td><td>{{ course.duration|default:"—" }}</td><td>{% if course.course_fee != None %}{{ course.course_fee|floatformat:2 }}{% else %}Not set{% endif %}</td><td><span class="count-chip">{{ course.student_count }}</span></td><td class="align-right"><a class="table-action" href="{% url 'students:course_detail' course.pk %}">View</a><a class="table-action" href="{% url 'students:course_update' course.pk %}">Edit</a></td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty-state">No courses match your search.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% include "students/_pagination.html" %}
+</section>
+{% endblock %}

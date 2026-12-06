@@ -1,0 +1,19 @@
+{% extends "students/base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DIRECTORY</p><h1>Students</h1><p class="page-subtitle">Manage student profiles and enrollment history.</p></div><a class="button button-primary" href="{% url 'students:student_create' %}">Add student</a></div>
+<section class="panel">
+    <form class="filter-bar" method="get">
+        <label class="search-box"><span class="sr-only">Search students</span><input type="search" name="q" value="{{ query }}" placeholder="Search name, email or phone"></label>
+        <label class="filter-select"><span class="sr-only">Filter by status</span><select name="status"><option value="">All statuses</option><option value="Active" {% if status == "Active" %}selected{% endif %}>Active</option><option value="Inactive" {% if status == "Inactive" %}selected{% endif %}>Inactive</option></select></label>
+        <button class="button button-primary" type="submit">Search</button>
+        {% if query or status %}<a class="button button-outline" href="{% url 'students:student_list' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-toolbar"><span>{{ page_obj.paginator.count }} student{{ page_obj.paginator.count|pluralize }}</span><span>Sorted alphabetically</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Phone</th><th>Admission date</th><th>Status</th><th class="align-right">Actions</th></tr></thead><tbody>
+        {% for student in page_obj %}<tr><td><a class="table-primary" href="{% url 'students:student_detail' student.pk %}">{{ student.student_name }}</a><small class="table-secondary">{{ student.email }}</small></td><td>{{ student.phone|default:"—" }}</td><td>{{ student.admission_date|date:"M j, Y"|default:"—" }}</td><td><span class="status-pill status-{{ student.student_status|default:'inactive'|lower }}">{{ student.student_status|default:"Unknown" }}</span></td><td class="align-right"><a class="table-action" href="{% url 'students:student_detail' student.pk %}">View</a><a class="table-action" href="{% url 'students:student_update' student.pk %}">Edit</a></td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty-state">No students match your search.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% include "students/_pagination.html" %}
+</section>
+{% endblock %}

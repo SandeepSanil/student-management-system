@@ -1,0 +1,19 @@
+{% extends "students/base.html" %}
+{% block title %}Enrollments{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">REGISTRATION</p><h1>Enrollments</h1><p class="page-subtitle">Track students across courses and enrollment dates.</p></div><a class="button button-primary" href="{% url 'students:enrollment_create' %}">New enrollment</a></div>
+<section class="panel">
+    <form class="filter-bar filter-bar-wrap" method="get">
+        <label class="filter-select"><span class="sr-only">Filter by course</span><select name="course"><option value="">All courses</option>{% for course in courses %}<option value="{{ course.pk }}" {% if selected_course == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.course_name }}</option>{% endfor %}</select></label>
+        <label class="filter-select"><span class="sr-only">Filter by status</span><select name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label class="date-filter"><span>From</span><input type="date" name="date_from" value="{{ date_from }}"></label><label class="date-filter"><span>To</span><input type="date" name="date_to" value="{{ date_to }}"></label>
+        <button class="button button-primary" type="submit">Apply filters</button><a class="button button-outline" href="{% url 'students:enrollment_list' %}">Clear</a>
+    </form>
+    <div class="table-toolbar"><span>{{ page_obj.paginator.count }} enrollment{{ page_obj.paginator.count|pluralize }}</span><span>Most recent first</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Enrollment date</th><th>Status</th><th class="align-right">Actions</th></tr></thead><tbody>
+        {% for enrollment in page_obj %}<tr><td><a class="table-primary" href="{% url 'students:student_detail' enrollment.student_id %}">{{ enrollment.student.student_name }}</a><small class="table-secondary">{{ enrollment.student.email }}</small></td><td><a class="table-primary" href="{% url 'students:course_detail' enrollment.course_id %}">{{ enrollment.course.course_name }}</a><small class="table-secondary">{{ enrollment.course.course_code }}</small></td><td>{{ enrollment.enrollment_date|date:"M j, Y" }}</td><td><span class="status-pill status-{{ enrollment.enrollment_status|default:'enrolled'|lower }}">{{ enrollment.enrollment_status|default:"Unknown" }}</span></td><td class="align-right"><a class="table-action" href="{% url 'students:enrollment_update' enrollment.pk %}">Edit</a><form class="inline-form" method="post" action="{% url 'students:enrollment_delete' enrollment.pk %}" data-confirm="Remove this enrollment?">{% csrf_token %}<button class="table-action table-action-danger" type="submit">Delete</button></form></td></tr>
+        {% empty %}<tr><td colspan="5"><div class="empty-state">No enrollments match these filters.</div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% include "students/_pagination.html" %}
+</section>
+{% endblock %}
